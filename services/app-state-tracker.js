@@ -5,15 +5,15 @@ const AppStateTracker = ({ onComingFromBackgroundToForeground }) => {
 	const appState = useRef(AppState.currentState);
 
 	useEffect(() => {
-		AppState.addEventListener('change', handleAppStateChange);
+		const subscription = AppState.addEventListener('change', handleAppStateChange);
 
 		return () => {
-			AppState.removeEventListener('change', handleAppStateChange);
+			subscription.remove();
 		};
 	}, []);
 
 	const handleAppStateChange = nextAppState => {
-		if (appState.current.match(/background/) && nextAppState === 'active') {
+		if (appState.current?.match(/background/) && nextAppState === 'active') {
 			onComingFromBackgroundToForeground();
 		}
 

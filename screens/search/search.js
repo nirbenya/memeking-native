@@ -1,10 +1,9 @@
 import React from 'react';
 import { Image, View } from 'react-native';
 import Input from '../../components/Input/Input';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import axios from 'axios';
 import { Gallery } from '../gallery/gallery';
-import _ from 'lodash';
 import Colors from '../../constants/Colors';
 import Text from '../../components/Text/Text';
 
@@ -35,13 +34,15 @@ const Search = ({ navigation }) => {
 	const [searchTerm, setSearchTerm] = React.useState('');
 	const debouncedValue = useDebounce(searchTerm, 500);
 
-	const { data: memes = [], isLoading } = useQuery(
-		['search', debouncedValue],
-		() => {
-			return axios.get(`${config.apiBaseUrl}/search?search=${debouncedValue}`).then(res => res.data);
+	const { data: memes = [], isLoading } = useQuery({
+		queryKey: ['search', debouncedValue],
+		queryFn: () => {
+			return axios
+				.get(`${config.apiBaseUrl}/search?search=${encodeURIComponent(debouncedValue)}`)
+				.then(res => res.data);
 		},
-		{ enabled: debouncedValue.length > 2 },
-	);
+		enabled: debouncedValue.length > 2,
+	});
 
 	return (
 		<View style={{ flex: 1, backgroundColor: Colors.brand }}>
@@ -61,7 +62,7 @@ const Search = ({ navigation }) => {
 				<Gallery isLoading={isLoading} />
 			) : (
 				<React.Fragment>
-					{_.isEmpty(memes) ? (
+					{!Object.keys(memes).length ? (
 						<View style={{ flex: 1, alignItems: 'center', paddingTop: 60 }}>
 							{debouncedValue ? (
 								<React.Fragment>

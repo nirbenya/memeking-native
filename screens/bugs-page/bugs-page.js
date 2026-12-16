@@ -1,4 +1,5 @@
 import React from 'react';
+import Constants from 'expo-constants';
 import { View } from 'react-native';
 import Text from '../../components/Text/Text';
 import Colors from '../../constants/Colors';
@@ -76,7 +77,7 @@ const BugsPage = () => {
 						</Button>
 					</View>
 					<View style={{ marginTop: 'auto', marginBottom: 16 }}>
-						<Text variant={'white'}>v10</Text>
+						<Text variant={'white'}>v{Constants.expoConfig?.version}</Text>
 					</View>
 				</View>
 			</View>

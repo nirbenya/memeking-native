@@ -2,59 +2,75 @@
   "expo": {
     "name": "מלך הממים",
     "slug": "memeking",
-    "version": "2.0.5",
+    "version": "2.0.6",
     "orientation": "portrait",
     "icon": "./assets/images/app-icon.png",
     "scheme": "myapp",
     "userInterfaceStyle": "automatic",
-    "splash": {
-      "image": "./assets/images/splash.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#5f4afb"
-    },
     "updates": {
-      "fallbackToCacheTimeout": 0
+      "fallbackToCacheTimeout": 0,
+      "url": "https://u.expo.dev/7ad40ac7-8c47-474b-8920-2e49ddc53a3a"
     },
     "plugins": [
       [
-        "expo-media-library",
+        "expo-splash-screen",
         {
-          "photosPermission": "Allow Memeking to access your photos.",
-          "savePhotosPermission": "Allow Memeking to save photos.",
-          "isAccessMediaLocationEnabled": "true"
+          "image": "./assets/images/splash.png",
+          "backgroundColor": "#5f4afb",
+          "imageWidth": 200
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "Memeking accesses your photos to let you share them with your friends."
+          "photosPermission": "Select a photo to turn into a meme.",
+          "microphonePermission": false,
+          "cameraPermission": false
         }
-      ]
-    ],
-    "assetBundlePatterns": [
-      "**/*"
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Select a photo to turn into a meme.",
+          "savePhotosPermission": "Save finished memes to your photo library.",
+          "granularPermissions": []
+        }
+      ],
+      "expo-font",
+      "expo-sharing"
     ],
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.memeking.ios",
-      "icon": ""
+      "buildNumber": "2"
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/app-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "versionCode": 7,
-      "permissions": [
+      "versionCode": 8,
+      "package": "memeking.exp.component",
+      "blockedPermissions": [
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_MEDIA_AUDIO",
         "android.permission.READ_EXTERNAL_STORAGE",
-        "android.permission.WRITE_EXTERNAL_STORAGE",
         "android.permission.ACCESS_MEDIA_LOCATION",
-        "true"
-      ],
-      "package": "memeking.exp.component"
+        "android.permission.RECORD_AUDIO",
+        "android.permission.CAMERA"
+      ]
     },
     "web": {
       "favicon": "./assets/images/favicon.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "7ad40ac7-8c47-474b-8920-2e49ddc53a3a"
+      }
+    },
+    "runtimeVersion": {
+      "policy": "fingerprint"
     }
   }
 }

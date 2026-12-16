@@ -13,7 +13,14 @@ declare global {
 	}
 }
 
-export type RootStackParamList = any;
+export type RootStackParamList = {
+	Root: NavigatorScreenParams<RootTabParamList> | undefined;
+	Generator: { path: string } | { mode: 'clean' } | { mode: 'upload'; image: string };
+	CategoryGallery: { category: string };
+	BugsPage: undefined;
+	NotFound: undefined;
+	Modal: undefined;
+};
 
 export type RootStackScreenProps<Screen extends keyof RootStackParamList> = NativeStackScreenProps<
 	RootStackParamList,
@@ -22,7 +29,10 @@ export type RootStackScreenProps<Screen extends keyof RootStackParamList> = Nati
 
 export type RootTabParamList = {
 	Home: undefined;
-	TabTwo: undefined;
+	Popular: undefined;
+	New: undefined;
+	Categories: undefined;
+	Search: undefined;
 };
 
 export type RootTabScreenProps<Screen extends keyof RootTabParamList> = CompositeScreenProps<

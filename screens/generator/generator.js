@@ -1,14 +1,18 @@
-import { Alert, StyleSheet, View } from 'react-native';
+import { Alert, Platform, StyleSheet, View } from 'react-native';
 
 import BaseWebview from '../../components/webview/webview';
 import React from 'react';
-import * as FileSystem from 'expo-file-system';
+import { File, Paths } from 'expo-file-system';
 import * as MediaLibrary from 'expo-media-library';
 import * as Sharing from 'expo-sharing';
 
-const getBase64ImageFromRawData = raw => {
-	return raw.split('data:image/png;base64,')[1];
-};
+import { parseEditorMessage } from './message.mjs';
+
+async function writeMeme(base64) {
+	const file = new File(Paths.cache, `memeking-${Date.now()}.png`);
+	await file.write(base64, { encoding: 'base64' });
+	return file;
+}
 
 const modes = {
 	upload: {
@@ -26,69 +30,35 @@ export default function Generator({ route }) {
 	const path = route.params.path;
 
 	const onSave = async data => {
-		const base64Code = data.split('data:image/png;base64,')[1];
-
-		const filename = FileSystem.documentDirectory + `memeking${Math.random()}.png`;
-
-		const permission = await MediaLibrary.requestPermissionsAsync();
-		if (permission.status === 'granted') {
-			try {
-				try {
-					await FileSystem.writeAsStringAsync(filename, base64Code, {
-						encoding: FileSystem.EncodingType.Base64,
-					});
-				} catch (e) {
-					alert('could not write file to storage');
+		try {
+			if (Platform.OS === 'ios' || (Platform.OS === 'android' && Platform.Version < 30)) {
+				const permission = await MediaLibrary.requestPermissionsAsync(true);
+				if (!permission.granted) {
+					Alert.alert('אוי', 'איך נשמור מם בלי הרשאות אבאלה? תנו לי הרשאות בהגדרות של המכשיר');
+					return;
 				}
-
-				await MediaLibrary.saveToLibraryAsync(filename);
-
-				Alert.alert('מברוק', 'המם נשמר בהצלחה לגלריה');
-			} catch (e) {
-				Alert.alert('אוי', 'מאיזושהי סיבה לה הצלחנו לשמור את המם, פנו אלינו במייל: nirbenya@gmail.com');
 			}
-		} else {
-			Alert.alert('אוי', 'איך נשמור מם בלי הרשאות אבאלה? תנו לי הרשאות בהגדרות של המכשיר');
+			const file = await writeMeme(data);
+			await MediaLibrary.Asset.create(file.uri);
+			Alert.alert('מברוק', 'המם נשמר בהצלחה לגלריה');
+		} catch {
+			Alert.alert('אוי', 'לא הצלחנו לשמור את המם, פנו אלינו במייל: nirbenya@gmail.com');
 		}
 	};
 
 	const onShare = async data => {
-		const filename = FileSystem.documentDirectory + `memeking${Math.random()}.png`;
-		const base64Code = getBase64ImageFromRawData(data);
-
 		try {
-			await FileSystem.writeAsStringAsync(filename, base64Code, {
-				encoding: FileSystem.EncodingType.Base64,
-			});
-		} catch (e) {
-			Alert.alert('אוי', 'לא הצלחנו לשתף את המם. ');
+			const file = await writeMeme(data);
+			await Sharing.shareAsync(file.uri, { mimeType: 'image/png' });
+		} catch {
+			Alert.alert('אוי', 'לא הצלחנו לשתף את המם.');
 		}
-
-		await Sharing.shareAsync(filename);
 	};
 
 	const onPostMessage = event => {
-		let data = event.nativeEvent.data;
-		let value, postMessageType;
-
-		// for backward compatability. we check if postMessage has a type (postMessageType).
-		// if it has we check the type and send to the correct action function.
-		// if not - moving to default flow of downloading a meme a meme.
-		try {
-			const objectData = JSON.parse(data || '{}') || {};
-			postMessageType = objectData.postMessageType;
-			value = objectData.value;
-		} catch (e) {
-			data = event.nativeEvent.data;
-		}
-
-		if (postMessageType) {
-			if (postMessageType === 'MEME_SHARE') {
-				onShare(value);
-			}
-		} else {
-			onSave(data);
-		}
+		const message = parseEditorMessage(event.nativeEvent.data);
+		if (message?.action === 'share') return onShare(message.base64);
+		if (message?.action === 'save') return onSave(message.base64);
 	};
 
 	return (

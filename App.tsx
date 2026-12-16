@@ -4,7 +4,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import useCachedResources from './hooks/useCachedResources';
 import useColorScheme from './hooks/useColorScheme';
 import Navigation from './navigation';
-import { QueryClient, QueryClientProvider } from 'react-query';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ActivityIndicator, View } from 'react-native';
 import Text from './components/Text/Text';
 
@@ -24,14 +24,13 @@ export default function App() {
 	}, []);
 
 	const checkForUpdatedJavascriptBundle = async () => {
+		if (__DEV__ || !Updates.isEnabled) return;
 		try {
-			console.log('trying to get updates');
-
 			const update = await Updates.checkForUpdateAsync();
 			if (update.isAvailable) {
 				setIsUpdatingNewBundle(true);
 				await Updates.fetchUpdateAsync();
-				Updates.reloadAsync();
+				await Updates.reloadAsync();
 			} else {
 				console.log('no update available');
 			}
@@ -39,7 +38,7 @@ export default function App() {
 			console.log('error getting updates');
 		} finally {
 			setIsUpdatingNewBundle(false);
-			queryClient.resetQueries();
+			void queryClient.invalidateQueries();
 		}
 	};
 
@@ -48,7 +47,6 @@ export default function App() {
 	}
 
 	if (isUpdatingNewBundle) {
-		// @ts-ignore
 		return (
 			<SafeAreaProvider>
 				<View
@@ -61,7 +59,7 @@ export default function App() {
 					}}
 				>
 					<View>
-						<Text style={{ textAlign: 'center' }} variant={'white'} size={'xl'}>
+						<Text bold={false} style={{ textAlign: 'center' }} variant={'white'} size={'xl'}>
 							מעדכנים לגרסה החדשה ביותר
 						</Text>
 						<View style={{ marginTop: 16 }}>
@@ -78,7 +76,7 @@ export default function App() {
 			<QueryClientProvider client={queryClient}>
 				<Navigation colorScheme={colorScheme} />
 				<AppStateTracker onComingFromBackgroundToForeground={checkForUpdatedJavascriptBundle} />
-				<StatusBar />
+				<StatusBar style="light" />
 			</QueryClientProvider>
 		</SafeAreaProvider>
 	);

@@ -10,27 +10,14 @@ import * as Linking from 'expo-linking';
 import { RootStackParamList } from '../types';
 
 const linking: LinkingOptions<RootStackParamList> = {
-  prefixes: [Linking.makeUrl('/')],
-  config: {
-    screens: {
-      Root: {
-        screens: {
-          Home: {
-            screens: {
-              Home: 'one',
-            },
-          },
-          TabTwo: {
-            screens: {
-              TabTwoScreen: 'two',
-            },
-          },
-        },
-      },
-      Modal: 'modal',
-      NotFound: '*',
-    },
-  },
+	prefixes: [Linking.createURL('/')],
+	config: {
+		screens: {
+			Root: { screens: { Home: 'one', Popular: 'two', Search: 'search', Categories: 'categories', New: 'new' } },
+			Modal: 'modal',
+			NotFound: '*',
+		},
+	},
 };
 
 export default linking;

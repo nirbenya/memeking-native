@@ -22,13 +22,7 @@ const Categories = ({ navigation }) => {
 				<MenuItem
 					key={item.name}
 					{...item}
-					onPress={() =>
-						navigation.navigate({
-							name: 'CategoryGallery',
-							key: 'categories',
-							params: { category: item.name, isInputShown: true },
-						})
-					}
+					onPress={() => navigation.navigate('CategoryGallery', { category: item.name })}
 				/>
 			))}
 		</ScrollView>

@@ -1,6 +1,5 @@
-import { StyleSheet, Image, Text, View, Dimensions } from 'react-native';
+import { Alert, StyleSheet, Image, View, Dimensions } from 'react-native';
 
-import { RootTabScreenProps } from '../../types';
 import Button from '../../components/Button/Button';
 import * as ImagePicker from 'expo-image-picker';
 import Colors from '../../constants/Colors';
@@ -9,23 +8,18 @@ const { width } = Dimensions.get('window');
 
 export default function Home({ navigation }) {
 	const pickImage = async () => {
-		// No permissions request is necessary for launching the image library
-		let result = await ImagePicker.launchImageLibraryAsync({
-			mediaTypes: ImagePicker.MediaTypeOptions.All,
-			allowsEditing: false,
-			aspect: [4, 3],
-			quality: 1,
-			base64: true,
-		});
-
-		if (!result.cancelled) {
-			//@ts-ignore
-			navigation.navigate({
-				name: 'Generator',
-				key: 'generator-upload',
-				//@ts-ignore
-				params: { mode: 'upload', image: result.base64 },
+		try {
+			const result = await ImagePicker.launchImageLibraryAsync({
+				mediaTypes: ['images'],
+				quality: 1,
+				base64: true,
 			});
+			if (result.canceled) return;
+			const image = result.assets[0]?.base64;
+			if (!image) throw new Error('Missing image data');
+			navigation.navigate('Generator', { mode: 'upload', image });
+		} catch {
+			Alert.alert('אוי', 'לא הצלחנו לפתוח את התמונה. נסו תמונה אחרת.');
 		}
 	};
 	return (
@@ -38,13 +32,7 @@ export default function Home({ navigation }) {
 				<Button block variant={'brand'} onPress={pickImage}>
 					העלאת תמונה
 				</Button>
-				<Button
-					block
-					variant={'brand'}
-					onPress={() =>
-						navigation.navigate({ name: 'Generator', key: 'clean-slate', params: { mode: 'clean' } })
-					}
-				>
+				<Button block variant={'brand'} onPress={() => navigation.navigate('Generator', { mode: 'clean' })}>
 					לוח חלק
 				</Button>
 
@@ -52,7 +40,7 @@ export default function Home({ navigation }) {
 					style={{ marginTop: 50, width: 150 }}
 					size={'xs'}
 					variant={'secondary'}
-					onPress={() => navigation.navigate({ name: 'BugsPage', key: 'bugs-page' })}
+					onPress={() => navigation.navigate('BugsPage')}
 				>
 					בקשות ודיווחים על באגים
 				</Button>

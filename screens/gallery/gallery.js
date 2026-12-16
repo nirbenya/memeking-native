@@ -6,7 +6,7 @@ import Text from '../../components/Text/Text';
 import useMemes from '../../queries/memes/use-memes';
 import MemeThumb, { MEME_THUMB_HEIGHT } from '../../components/meme-thumb/meme-thumb';
 import Input from '../../components/Input/Input';
-import SkeletonContent from 'react-native-skeleton-content';
+import { imageUrl } from '../../config/config';
 import Colors from '../../constants/Colors';
 import { FontAwesome } from '@expo/vector-icons';
 
@@ -18,7 +18,7 @@ const PreviewModal = ({ visible, meme, onHide }) => {
 		}
 	}, [visible]);
 	return (
-		<Modal animationType="fade" transparent={true} visible={visible}>
+		<Modal animationType="fade" transparent={true} visible={visible} onRequestClose={onHide}>
 			<View
 				style={{
 					flex: 1,
@@ -33,7 +33,7 @@ const PreviewModal = ({ visible, meme, onHide }) => {
 					<Image
 						resizeMode={'contain'}
 						onLoad={() => setIsLoading(false)}
-						source={{ uri: meme?.urlPath }}
+						source={{ uri: imageUrl(meme?.urlPath) }}
 						style={isLoading ? { height: 1, width: 1 } : { height: 350, width: 350, borderRadius: 8 }}
 					/>
 					{!isLoading && (
@@ -47,7 +47,7 @@ const PreviewModal = ({ visible, meme, onHide }) => {
 								style={{
 									flexDirection: 'row',
 									marginTop: 16,
-									gap: '8px',
+									gap: 8,
 									justifyContent: 'center',
 									alignItems: 'center',
 								}}
@@ -70,24 +70,17 @@ export function Gallery({ memes, onMemePress, isLoading }) {
 
 	return (
 		<View style={styles.container}>
-			<PreviewModal visible={!!activeMemePreviewModal} meme={activeMemePreviewModal} />
+			<PreviewModal
+				visible={!!activeMemePreviewModal}
+				meme={activeMemePreviewModal}
+				onHide={() => setActiveMemePreviewModal(null)}
+			/>
 			{isLoading ? (
-				<SkeletonContent
-					containerStyle={{
-						flex: 1,
-						flexDirection: 'row',
-						flexWrap: 'wrap',
-					}}
-					isLoading
-					layout={Array(30)
-						.fill(30)
-						.map(() => ({
-							...styles.imageContainer,
-							borderRadius: 0,
-							borderColor: 'white',
-							borderWidth: 1,
-						}))}
-				/>
+				<View style={{ flex: 1, flexDirection: 'row', flexWrap: 'wrap' }}>
+					{Array.from({ length: 30 }, (_, i) => (
+						<View key={i} style={[styles.imageContainer, { backgroundColor: Colors.gray90 }]} />
+					))}
+				</View>
 			) : (
 				<FlatList
 					scrollEnabled={!activeMemePreviewModal}
@@ -105,13 +98,12 @@ export function Gallery({ memes, onMemePress, isLoading }) {
 							onPressOut={event => {
 								setActiveMemePreviewModal(null);
 							}}
-							onHide={() => setActiveMemePreviewModal(null)}
 							onLongPress={() => setActiveMemePreviewModal(meme)}
 							onPress={() => onMemePress(meme.id)}
 							key={meme.id}
 							style={styles.imageContainer}
 						>
-							<MemeThumb src={meme.thumbPath} />
+							<MemeThumb src={imageUrl(meme.thumbPath)} />
 						</TouchableHighlight>
 					)}
 				/>
@@ -164,7 +156,9 @@ const CategoryGallery = ({ route, navigation, category: propCategory, withFilter
 						path: `standalone-generator/normal/${id}`,
 					})
 				}
-				memes={memesArray.filter(meme => meme.description.toLowerCase().includes(searchText.toLowerCase()))}
+				memes={memesArray.filter(meme =>
+					(meme.description || '').toLowerCase().includes(searchText.toLowerCase()),
+				)}
 				isLoading={isLoading || isFetching}
 			/>
 		</View>

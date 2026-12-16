@@ -1,13 +1,11 @@
-const isDevelopment = __DEV__;
-
-const DEVELOPMENT_APP_URL = 'http://localhost:3000';
-const PRODUCTION_APP_URL = 'https://memeking.co.il';
-const baseUrl = isDevelopment ? DEVELOPMENT_APP_URL : PRODUCTION_APP_URL;
-const DEVELOPMENT_SERVER_API = 'http://localhost:8081/api';
-const PRODUCTION_SERVER_API = 'https://memeking.co.il/api';
+const baseUrl = process.env.EXPO_PUBLIC_APP_URL || 'https://memeking.co.il';
 
 export default {
 	baseUrl,
-	apiBaseUrl: isDevelopment ? DEVELOPMENT_SERVER_API : PRODUCTION_SERVER_API,
-	isDevelopment,
+	apiBaseUrl: process.env.EXPO_PUBLIC_API_URL || `${baseUrl}/api`,
+	isDevelopment: __DEV__,
 };
+
+export function imageUrl(path) {
+	return path ? new URL(path, baseUrl).href : undefined;
+}
