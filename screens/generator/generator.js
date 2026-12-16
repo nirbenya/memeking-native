@@ -31,7 +31,8 @@ export default function Generator({ route }) {
 
 	const onSave = async data => {
 		try {
-			if (Platform.OS === 'ios' || (Platform.OS === 'android' && Platform.Version < 30)) {
+			// expo-media-library requires WRITE_EXTERNAL_STORAGE to be granted up to Android 12L (API 32).
+			if (Platform.OS === 'ios' || (Platform.OS === 'android' && Platform.Version < 33)) {
 				const permission = await MediaLibrary.requestPermissionsAsync(true);
 				if (!permission.granted) {
 					Alert.alert('אוי', 'איך נשמור מם בלי הרשאות אבאלה? תנו לי הרשאות בהגדרות של המכשיר');
