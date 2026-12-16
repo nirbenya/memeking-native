@@ -65,7 +65,7 @@
         "foregroundImage": "./assets/images/app-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "versionCode": 8,
+      "versionCode": 9,
       "package": "com.memeking.native.android",
       "blockedPermissions": [
         "android.permission.READ_MEDIA_IMAGES",
