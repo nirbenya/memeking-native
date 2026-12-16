@@ -39,6 +39,15 @@
       "expo-font",
       "expo-sharing",
       [
+        "expo-build-properties",
+        {
+          "android": {
+            "compileSdkVersion": 37,
+            "targetSdkVersion": 36
+          }
+        }
+      ],
+      [
         "./plugins/with-android-namespace",
         {
           "namespace": "com.memeking.android"
