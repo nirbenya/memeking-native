@@ -37,7 +37,23 @@
         }
       ],
       "expo-font",
-      "expo-sharing"
+      "expo-sharing",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "compileSdkVersion": 37,
+            "targetSdkVersion": 36
+          }
+        }
+      ],
+      [
+        "./plugins/with-android-namespace",
+        {
+          "namespace": "com.memeking.android"
+        }
+      ],
+      "./plugins/with-android-upload-signing"
     ],
     "ios": {
       "supportsTablet": true,
@@ -49,8 +65,8 @@
         "foregroundImage": "./assets/images/app-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "versionCode": 8,
-      "package": "memeking.exp.component",
+      "versionCode": 9,
+      "package": "com.memeking.native.android",
       "blockedPermissions": [
         "android.permission.READ_MEDIA_IMAGES",
         "android.permission.READ_MEDIA_VIDEO",
@@ -58,7 +74,9 @@
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.ACCESS_MEDIA_LOCATION",
         "android.permission.RECORD_AUDIO",
-        "android.permission.CAMERA"
+        "android.permission.CAMERA",
+        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
+        "android.permission.SYSTEM_ALERT_WINDOW"
       ]
     },
     "web": {

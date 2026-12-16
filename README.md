@@ -35,8 +35,11 @@ npx expo prebuild --platform android --no-install
 (cd android && NODE_ENV=production ./gradlew :app:bundleRelease :app:assembleRelease)
 ```
 
-Expo's generated Gradle project uses a debug key for local release builds.
-Keep those outputs for testing. For store distribution, verify the existing EAS
+Local release builds use the debug key unless the `MEMEKING_UPLOAD_*` Gradle
+properties point to the Play upload key. See
+[docs/android-play-release.md](docs/android-play-release.md) for Android
+signing, the Play listing, the Data safety draft and the Play Console
+checklist. For store distribution, verify the existing EAS
 project and credentials, including the Android upload key and Apple team.
 Compare EAS remote versions to the highest numbers already uploaded to each store
 before using the production profile with auto-increment.
