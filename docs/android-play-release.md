@@ -1,6 +1,6 @@
 # Android release for Google Play
 
-This covers the Android build of MemeKing 2.0.6 (versionCode 9) and what it
+This covers the Android build of MemeKing 2.0.6 (versionCode 11) and what it
 needs on Google Play as of December 2026.
 
 ## Play requirements and how the build meets them
@@ -11,12 +11,12 @@ needs on Google Play as of December 2026.
 | Compile SDK at or above the target                                                                                                                                           | `compileSdkVersion 37`, the React Native 0.88 default.                                                                                                                                                                 |
 | 16 KB memory page sizes for apps targeting API 35+; updates that fail are blocked from February 1, 2027 ([source](https://developer.android.com/guide/practices/page-sizes)) | Expo SDK 58 / React Native 0.88 use AGP 9.2.1, NDK r27 with flexible page sizes, and 16 KB aligned prebuilt Hermes and React Native libraries. Native libraries are stored uncompressed (`extractNativeLibs="false"`). |
 | Android App Bundle                                                                                                                                                           | `./gradlew :app:bundleRelease` (local) or EAS Build `production` profile produce `.aab`.                                                                                                                               |
-| Play App Signing                                                                                                                                                             | Mandatory for new apps. Upload with an upload key. See [Signing](#signing).                                                                                                                                            |
+| Play App Signing                                                                                                                                                             | Upload with the listing's existing upload key. See [Signing](#signing).                                                                                                                                                |
 
 Verified on the build from this branch:
 
-- `bundletool dump manifest`: `package="com.memeking.native.android"`,
-  `versionCode="9"`, `versionName="2.0.6"`, `minSdkVersion 24`,
+- `bundletool dump manifest`: `package="memeking.exp.component"`,
+  `versionCode="11"`, `versionName="2.0.6"`, `minSdkVersion 24`,
   `targetSdkVersion 36`, `compileSdkVersion 37`.
 - All 40 libraries in `lib/arm64-v8a` and `lib/x86_64` have 16 KB (`0x4000`)
   ELF LOAD segment alignment (`llvm-readelf -lW`).
@@ -44,28 +44,20 @@ under App bundle explorer.
 
 ## Application ID and Play listing
 
-The build uses applicationId **`com.memeking.native.android`**, the draft app
-in Play Console. Until this change the codebase built
-`memeking.exp.component`, which matches neither Play Console app.
+The build uses applicationId **`memeking.exp.component`**, the existing
+production app in Play Console. Updates there must:
 
-| Play Console app                                     | Can this build go there?                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `com.memeking.native.android` (draft)                | Yes. Nothing has been uploaded, so the first upload sets the upload key and versionCode 9 is accepted.                                                                                                                                                                                                                                                                                                                                                                                                   |
-| `com.guru.filesys.webbrowser` ("Meme King", removed) | Not as is. The applicationId of a published app can never change, so this build would need `android.package` set to `com.guru.filesys.webbrowser`. Uploads must then be signed with that app's upload key (or a reset upload key, possible only if it is enrolled in Play App Signing), and the versionCode must be higher than any it ever shipped. Nothing in this repository ever used that ID; the website's analytics code suggests it was an earlier WebView wrapper (`window.isWebviewBasedApp`). |
-| `memeking.exp.component`                             | Not in this Play account. Would need a new Play Console app.                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+- keep the applicationId `memeking.exp.component` (it can never change);
+- be signed with the listing's upload key, which is already linked to the
+  Expo project `@nirbenya/memeking`;
+- use a versionCode above 7, the highest one uploaded so far. This build uses 11.
 
-`native` is a Java keyword, so `com.memeking.native.android` is not a valid
-Gradle namespace. `plugins/with-android-namespace.js` keeps it as the
-applicationId and compiles the generated Kotlin and `BuildConfig` under
-`com.memeking.android`. Users and Play only ever see the applicationId.
-`npx expo-doctor` reports a schema error for `android.package` because of the
-same keyword rule. The warning does not affect prebuild, Gradle or EAS CLI,
-which accepts the ID.
+Because `memeking.exp.component` contains no Java keyword, the generated
+Gradle `namespace`, Kotlin package and `BuildConfig` all use the same ID; no
+namespace override is needed.
 
-If you would rather use the old listing, or create a new app with an ID that
-has no keyword in it, change `android.package` in `app.json`. For an ID without
-a keyword, also remove the `with-android-namespace` plugin entry. Decide before
-the first upload: an applicationId is permanent once a build is on Play.
+The other Play Console apps (`com.memeking.native.android`, a draft with
+nothing uploaded, and the removed `com.guru.filesys.webbrowser`) are not used.
 
 ## Signing
 
@@ -74,11 +66,9 @@ The repository contains no keystore or passwords. `.gitignore` excludes
 directory.
 
 Google Play App Signing holds the **app signing key** that signs what users
-install. You sign uploads with an **upload key**. For a new app Play App
-Signing is mandatory; when you create the first release, keep the default
-"Let Google manage and protect your app signing key". The certificate of the
-first AAB you upload becomes the registered upload key, so choose one of the
-paths below and use it for every release.
+install. You sign uploads with an **upload key**. `memeking.exp.component`
+already has a registered upload key, and its keystore is stored in Expo
+credentials for `@nirbenya/memeking`. Every upload must be signed with it.
 
 ### Option A: EAS Build (recommended)
 
@@ -86,15 +76,15 @@ paths below and use it for every release.
 
 1. Log in to the Expo account that owns project
    `7ad40ac7-8c47-474b-8920-2e49ddc53a3a`.
-2. Run `npx eas-cli@latest credentials --platform android`. Because the
-   applicationId is new, EAS has no keystore for it yet; let EAS generate one.
-   Download a backup of it from the same menu and store it somewhere safe
-   outside the repository.
+2. Run `npx eas-cli@latest credentials --platform android` and check that the
+   `memeking.exp.component` keystore is selected. Do not generate a new one;
+   Play would reject uploads signed with it.
 3. Remote versioning (`appVersionSource: remote`, `autoIncrement`) ignores
    `versionCode` in `app.json`. Check it with
    `npx eas-cli@latest build:version:get --platform android`. If EAS asks to
-   initialise it, accept 9 (the first build then uses 10), or set it with
-   `build:version:set`.
+   initialise it, or it reports a value below 10, set it to 10 with
+   `build:version:set` so the next build uses 11 (anything above 7 is
+   accepted).
 4. `npx eas-cli@latest build --profile production --platform android`
    produces a signed `.aab`.
 
@@ -104,14 +94,9 @@ paths below and use it for every release.
 generated `android/app/build.gradle`. It reads four Gradle properties. Without
 them, release builds fall back to the debug key, which Play rejects.
 
-Create an upload key once and keep it out of the repository:
-
-```sh
-keytool -genkeypair -v -storetype PKCS12 -keystore ~/keys/memeking-upload.jks \
-  -alias upload -keyalg RSA -keysize 2048 -validity 10000
-```
-
-Add the properties to `~/.gradle/gradle.properties` (or export them as
+Download the existing upload keystore from Expo
+(`npx eas-cli@latest credentials --platform android`, "Download existing
+keystore") and keep it out of the repository. Add the properties to `~/.gradle/gradle.properties` (or export them as
 `ORG_GRADLE_PROJECT_<name>` environment variables in CI):
 
 ```properties
@@ -158,12 +143,12 @@ Changes on this branch:
 
 | Change                                                                                        | Why                                                                                                        |
 | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| applicationId `memeking.exp.component` to `com.memeking.native.android`                       | Match the draft Play listing.                                                                              |
+| applicationId stays `memeking.exp.component`                                                  | Update the existing production Play listing.                                                               |
 | Added `expo-build-properties` pinning targetSdk 36 / compileSdk 37                            | Keep the Play target level explicit.                                                                       |
 | Blocked `READ_MEDIA_VISUAL_USER_SELECTED` and `SYSTEM_ALERT_WINDOW`                           | Unused. They came from `expo-media-library` and the Expo manifest template.                                |
 | Ask for storage permission before saving on Android up to 12L (API 32), not only below API 30 | `expo-media-library` 58 refuses to save on API 30 to 32 without it, so saving failed on Android 11 and 12. |
 | Upload-key signing plugin                                                                     | Lets a local build produce an uploadable AAB without committing secrets.                                   |
-| versionCode 8 to 9                                                                            | New Android build. versionName stays 2.0.6, which is not on Play for Android yet.                          |
+| versionCode 8 to 11                                                                           | Above 7, the highest versionCode on the listing. versionName stays 2.0.6.                                  |
 
 ### Trackers in the embedded website
 
@@ -269,8 +254,8 @@ and answer Yes to "Contains ads".
 
 ## Play Console checklist for Nir
 
-1. Pick the listing: upload to the draft `com.memeking.native.android`, or
-   change `android.package` first (see [Application ID](#application-id-and-play-listing)).
+1. Upload to the existing production app `memeking.exp.component` (see
+   [Application ID](#application-id-and-play-listing)).
 2. Fix the embedded-site trackers (see [Trackers](#trackers-in-the-embedded-website))
    or plan for the extra Data safety and ads answers.
 3. Build a signed AAB (EAS or local, see [Signing](#signing)), and keep a
@@ -283,10 +268,7 @@ and answer Yes to "Contains ads".
    preview, picking a photo, the blank editor, saving to the gallery and
    sharing.
 5. In Play Console, for the chosen app:
-    - Create the first release (internal testing first) and accept Play App
-      Signing with a Google-managed key.
-    - If Play Console asks for a closed test (12 testers for 14 days, required
-      for some personal accounts before production access), run it.
+    - Create a release (internal testing first, then production).
     - App content: privacy policy URL (required; it must cover the Data safety
       answers and the deletion email), Ads declaration, App access (no login
       needed), content rating questionnaire, target audience (choose 13+ or

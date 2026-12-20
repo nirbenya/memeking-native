@@ -47,12 +47,6 @@
           }
         }
       ],
-      [
-        "./plugins/with-android-namespace",
-        {
-          "namespace": "com.memeking.android"
-        }
-      ],
       "./plugins/with-android-upload-signing"
     ],
     "ios": {
@@ -65,8 +59,8 @@
         "foregroundImage": "./assets/images/app-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "versionCode": 9,
-      "package": "com.memeking.native.android",
+      "versionCode": 11,
+      "package": "memeking.exp.component",
       "blockedPermissions": [
         "android.permission.READ_MEDIA_IMAGES",
         "android.permission.READ_MEDIA_VIDEO",
