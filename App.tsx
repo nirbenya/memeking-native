@@ -12,6 +12,7 @@ import * as Updates from 'expo-updates';
 import React from 'react';
 import AppStateTracker from './services/app-state-tracker';
 import Colors from './constants/Colors';
+import { prepareAds } from './components/ad-banner/ad-banner';
 
 const queryClient = new QueryClient();
 
@@ -21,6 +22,7 @@ export default function App() {
 	const [isUpdatingNewBundle, setIsUpdatingNewBundle] = React.useState(false);
 	React.useEffect(() => {
 		checkForUpdatedJavascriptBundle();
+		void prepareAds();
 	}, []);
 
 	const checkForUpdatedJavascriptBundle = async () => {
