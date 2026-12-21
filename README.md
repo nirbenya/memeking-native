@@ -24,6 +24,13 @@ set EXPO_PUBLIC_APP_URL and EXPO_PUBLIC_API_URL in .env.local. Include /api in
 the API URL. Use an address reachable from the device. The bug report form
 posts to the configured API.
 
+## Ads
+
+The editor can show an AdMob bottom banner. It is off by default. Set
+`ADMOB_BANNER_ENABLED` in `config/feature-flags.mjs` to `true` to turn it on.
+See [docs/admob.md](docs/admob.md) for the env override and store
+declarations.
+
 ## Release checks
 
 `yarn export` bundles both platforms. It does not compile native code.

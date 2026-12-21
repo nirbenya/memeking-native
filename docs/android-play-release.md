@@ -122,6 +122,12 @@ the app's App signing page in Play Console (under App integrity).
 
 ## SDK audit
 
+The audit below predates the AdMob banner. Builds now include the Google
+Mobile Ads SDK (`react-native-google-mobile-ads`), which adds Google Play
+services ads artifacts and the `AD_ID` permission. See
+[docs/admob.md](admob.md) for its feature flag and the Ads, Advertising ID and
+Data safety answers it needs.
+
 No third-party SDK in the app binary is on Google Play's list of
 non-compliant or outdated SDKs, and nothing needed removing from the native
 build. The full release runtime classpath (164 Maven artifacts, from
