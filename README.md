@@ -26,7 +26,8 @@ posts to the configured API.
 
 ## Ads
 
-The editor can show an AdMob bottom banner. It is off by default. Set
+The main Home tab (`מימ קינג`) can show an AdMob bottom banner with a close
+button. Set
 `ADMOB_BANNER_ENABLED` in `config/feature-flags.mjs` to `true` to turn it on.
 See [docs/admob.md](docs/admob.md) for the env override and store
 declarations.

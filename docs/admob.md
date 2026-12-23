@@ -1,8 +1,9 @@
 # AdMob bottom banner
 
-The meme editor (`screens/generator/generator.js`) can show one Google AdMob
-banner below the editor WebView. There are no interstitial, rewarded or app
-open ads.
+The main Home tab (`מימ קינג`, `screens/home/home.js`) can show one Google AdMob
+banner at the bottom of the screen, just above the bottom tab bar. No other
+screen shows it (the meme editor used to, before it moved to Home). There are
+no interstitial, rewarded or app open ads.
 
 ## Turning ads on or off
 
@@ -12,7 +13,9 @@ Edit one line in `config/feature-flags.mjs`:
 export const ADMOB_BANNER_ENABLED = false; // true = ads on, false = ads off
 ```
 
-It ships as `false`. To override it for one build without editing code, set
+It is committed as `true` on the `enable-admob-banner` branch (it was `false`
+when the banner first shipped). To override it for one build without editing
+code, set
 `EXPO_PUBLIC_ADMOB_BANNER_ENABLED=true` (or `false`) in `.env.local` or in the
 `env` of an EAS build profile. Expo inlines the value when it bundles the
 JavaScript, so restart Metro after changing it.
@@ -38,9 +41,20 @@ container. The SDK is still linked into the binary, and
 - `components/ad-banner/ad-banner.tsx`: at launch, `App.tsx` calls
   `prepareAds()`, which shows Google's UMP consent form where AdMob requires
   one, then initializes the SDK only if `canRequestAds` is true. The banner is
-  a large anchored adaptive banner. It takes no space until an ad loads, then
-  adds the bottom safe-area inset below itself. It collapses to nothing if
-  loading fails.
+  a large anchored adaptive banner. It takes no space until an ad loads, and
+  collapses to nothing if loading fails.
+- Close button: once an ad has loaded, a slim 32 pt bar appears directly above
+  the ad with a `×` button at the trailing edge (right in LTR, left in RTL,
+  accessibility label `Close ad`). The button sits in its own bar with a
+  divider, so it never overlaps or touches the ad. While the ad is loading, or
+  if it fails, the whole container has zero height, so there is no empty bar.
+  Tapping `×` unmounts the banner for the rest of the app session: the
+  dismissed flag lives at module level, so it survives tab switches and
+  remounts, and resets when the app restarts.
+- Bottom inset: by default `AdBanner` adds no padding below the ad, because on
+  the Home tab the bottom tab bar below it already covers the home-indicator
+  safe area. Pass `withBottomInset` only if the banner is ever placed on a
+  screen that reaches the bottom edge of the display.
 - Web uses `ad-banner.web.tsx`, which renders nothing. Expo Go and builds
   without the native module render nothing instead of crashing. To see test
   ads, use a development build (`yarn android` / `yarn ios`).

@@ -1,6 +1,5 @@
 import { Alert, Platform, StyleSheet, View } from 'react-native';
 
-import AdBanner from '../../components/ad-banner/ad-banner';
 import BaseWebview from '../../components/webview/webview';
 import React from 'react';
 import { File, Paths } from 'expo-file-system';
@@ -70,7 +69,6 @@ export default function Generator({ route }) {
 				path={path || modes[mode].path}
 				injectedJavaScript={modes[mode]?.getInjectedJs?.({ image })}
 			/>
-			<AdBanner />
 		</View>
 	);
 }
