@@ -3,7 +3,7 @@
 // AdMob bottom banner: change `false` to `true` on the next line to turn ads on
 // (or back to `false` to turn them off). When off, the banner is not rendered
 // and the Google Mobile Ads SDK is never initialized or asked for ads.
-export const ADMOB_BANNER_ENABLED = false;
+export const ADMOB_BANNER_ENABLED = true;
 
 // Accepts "true"/"1" and "false"/"0" (case-insensitive). Anything else,
 // including an unset variable, keeps the fallback.
