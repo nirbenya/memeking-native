@@ -70,3 +70,26 @@ test('app.json configures the AdMob app IDs and keeps the Android release settin
 	assert.equal(buildProperties[1].android.targetSdkVersion, 36);
 	assert.equal(buildProperties[1].android.compileSdkVersion, 37);
 });
+
+const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
+
+test('the banner renders only on the main Home tab, not in the meme editor', () => {
+	const home = read('../screens/home/home.js');
+	assert.ok(home.includes("import AdBanner from '../../components/ad-banner/ad-banner'"));
+	assert.ok(home.includes('<AdBanner />'));
+	assert.ok(!home.includes('withBottomInset'), 'Home sits above the tab bar, so no extra bottom inset');
+	const others = ['generator/generator.js', 'popular/popular-container.js', 'search/search.js', 'categories/categories.js', 'gallery/gallery.js'];
+	for (const path of others) {
+		assert.ok(!read(`../screens/${path}`).includes('AdBanner'), `${path} should not render the banner`);
+	}
+});
+
+test('the banner has a close button that only appears after the ad loads and dismisses for the session', () => {
+	const banner = read('../components/ad-banner/ad-banner.tsx');
+	assert.ok(banner.includes('accessibilityLabel="Close ad"'));
+	assert.match(banner, /\{isLoaded && \(\s*<View style=\{styles\.closeBar\}>/);
+	assert.ok(banner.includes('!isLoaded && styles.collapsed'));
+	assert.ok(banner.includes('let dismissedForSession = false'));
+	assert.ok(banner.includes('if (isDismissed || !canRequestAds || hasFailed) return null'));
+	assert.ok(banner.includes('withBottomInset = false'));
+});
